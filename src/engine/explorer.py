@@ -160,7 +160,7 @@ def fetch_identifier_by_payload(path: str | Path) -> str:
     """
     path: Path = Path(path).resolve()
 
-    relative_path: Path = Path(path).relative_to(ROOT_DIRECTORY)
+    relative_path: Path = Path(path).relative_to(ROOT_DIRECTORY / "src")
     identifier: str = str(relative_path.relative_to("payloads"))
 
     return identifier.removesuffix(".payload")
