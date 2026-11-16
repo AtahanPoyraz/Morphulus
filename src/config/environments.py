@@ -30,7 +30,5 @@ MACHINE: str = platform.machine()
 # Version of the running Python interpreter (e.g. "3.12.4").
 PYTHON_VERSION: str = platform.python_version()
 
-# Absolute path to the project root directory. Resolved relative to this
-# file's location (config/environments.py), so it remains correct
-# regardless of the current working directory.
-ROOT_DIRECTORY: Path = Path(__file__).resolve().parents[1]
+# Absolute path to the project root directory.
+ROOT_DIRECTORY: Path = Path(__file__).resolve().parents[2]
