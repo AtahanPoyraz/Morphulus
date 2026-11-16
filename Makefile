@@ -23,12 +23,12 @@ run:
 # Install project dependencies
 install:
 	@echo "Installing project dependencies..."
-	$(PIP) install -r src/requirements.txt
+	$(PIP) install -r requirements.txt
 
 # Uninstall project dependencies
 uninstall:
 	@echo "Uninstalling project dependencies..."
-	$(PIP) uninstall -r src/requirements.txt -y
+	$(PIP) uninstall -r requirements.txt -y
 
 # Remove generated files and directories
 clean:
