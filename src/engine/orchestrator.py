@@ -5,6 +5,7 @@ managing placeholder values, validating user input, and coordinating
 payload creation, obfuscation, and compilation.
 """
 
+import os
 import re
 import sys
 import time
@@ -154,7 +155,7 @@ class PayloadController:
                     )
 
                     output: str = self._validate_input(
-                        prompt=f"{Color.BRIGHT_GREEN}{LogLevel.SUCCESS}{Color.RESET} Enter the path for payload (default: {TOOL_NAME}/src/dist/compiled/{name}): ",
+                        prompt=f"{Color.BRIGHT_GREEN}{LogLevel.SUCCESS}{Color.RESET} Enter the path for payload (default: {TOOL_NAME}{os.sep}dist{os.sep}compiled{os.sep}{name}): ",
                         condition=lambda x: (
                             not x or not Path(x).exists() or Path(x).is_dir()
                         ),
