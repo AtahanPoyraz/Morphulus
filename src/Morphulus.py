@@ -32,7 +32,7 @@ class Morphulus:
 
     def __init__(self) -> None:
         """Initialize the payload directory and its controller."""
-        self._payload_directory: Path = ROOT_DIRECTORY / "payloads"
+        self._payload_directory: Path = ROOT_DIRECTORY / "src" / "payloads"
         self._payload_controller: PayloadController = PayloadController(
             directory=self._payload_directory
         )
@@ -58,7 +58,7 @@ class Morphulus:
         # Require Python 3.12+ for compatibility.
         if sys.version_info < (3, 12):
             console.exit(
-                log_level=LogLevel.WARNING,
+                log_level=LogLevel.ERROR,
                 message=f"Your Python version ({PYTHON_VERSION}) is below 3.12. Please upgrade to Python 3.12 or higher for compatibility.",
             )
 
@@ -66,7 +66,7 @@ class Morphulus:
         missing_requirements: set[str] = detect_missing_requirements()
         if missing_requirements:
             console.exit(
-                log_level=LogLevel.WARNING,
+                log_level=LogLevel.ERROR,
                 message=(
                     f"Missing requirements detected: {', '.join(missing_requirements)}\n"
                     f"    Run: pip install {' '.join(missing_requirements)}\n"
