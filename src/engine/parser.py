@@ -77,7 +77,7 @@ def extract_description(path: Path) -> list[str]:
         if line.startswith("#//"):
             description = line.removeprefix("#//").strip()
 
-            if description not in seen_descriptions:
+            if description and description not in seen_descriptions:
                 descriptions.append(description)
                 seen_descriptions.add(description)
 
