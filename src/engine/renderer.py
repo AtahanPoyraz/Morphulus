@@ -137,7 +137,7 @@ def _render_help(commands: Mapping[str, str]) -> None:
 
 AVAILABLE_MAIN_COMMANDS: Mapping[str, str] = MappingProxyType(
     {
-        "use <identifer | index>": "Select a payload by its name or number.",
+        "use <identifier | index>": "Select a payload by its name or number.",
         "page <page number>": "Navigate to a specific page.",
         "exit": "Exit the program.",
         "help": "Display available commands.",
@@ -257,7 +257,8 @@ def render_main_menu(
     help_row_title: str = "HELP"
 
     payload_column_width: int = max(
-        len(_fetch_identifier_by_payload(payload)) for payload in payloads
+        (len(_fetch_identifier_by_payload(payload)) for payload in payloads),
+        default=0
     )
 
     payload_frame_width: int = payload_column_width + 6
