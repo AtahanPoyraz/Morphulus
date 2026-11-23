@@ -46,12 +46,12 @@ Before submitting your changes, run the test suite using either `make` or `pytho
 
 #### Using make:
 ```bash
-make tests
+make test
 ```
 
 #### Using python:
 ```bash
-pytest
+pytest -v
 ```
 
 Make sure all existing tests pass.
