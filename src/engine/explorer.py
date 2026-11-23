@@ -89,9 +89,7 @@ def fetch_payload_by_path(directory: str | Path, path: str | Path) -> Path:
     return payload_path
 
 
-def fetch_payloads_by_page(
-    directory: str | Path, per_page: int
-) -> dict[int, list[Path]]:
+def fetch_payloads_by_page(directory: str | Path, per_page: int) -> dict[int, list[Path]]:
     """Group payloads into pages for paginated display.
 
     Args:

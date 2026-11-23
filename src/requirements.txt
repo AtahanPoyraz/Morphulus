@@ -1,4 +1,0 @@
-pyinstaller
-pyarmor
-pynput
-requests

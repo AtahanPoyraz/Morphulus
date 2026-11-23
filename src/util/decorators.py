@@ -58,9 +58,7 @@ def task(func: Callable[Params, ReturnType]) -> Callable[Params, ReturnType]:
     return wrapper
 
 
-def global_exception_handler(
-    func: Callable[Params, ReturnType],
-) -> Callable[Params, ReturnType]:
+def global_exception_handler(func: Callable[Params, ReturnType]) -> Callable[Params, ReturnType]:
     """Catch known exceptions and terminate the program gracefully.
 
     Each known application error is translated into a final console

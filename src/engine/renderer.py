@@ -172,9 +172,7 @@ def render_preparation_help() -> None:
     _render_help(AVAILABLE_PREPARATION_COMMANDS)
 
 
-def render_preparation_menu(
-    payload: str | Path, variables: dict[str, str | None]
-) -> None:
+def render_preparation_menu(payload: str | Path, variables: dict[str, str | None]) -> None:
     """Render the payload preparation menu.
 
     Displays the selected payload identifier, its configurable variables
@@ -233,13 +231,7 @@ def render_preparation_menu(
     print(f"╚{'═' * variable_frame_width}╩{'═' * value_frame_width}╝")
 
 
-def render_main_menu(
-    payloads: list[Path],
-    descriptions: dict[Path, list[str]],
-    total_pages: int,
-    page: int = 1,
-    start: int = 1,
-) -> None:
+def render_main_menu(payloads: list[Path], descriptions: dict[Path, list[str]], total_pages: int, page: int = 1, start: int = 1) -> None:
     """Render the paginated payload selection menu.
 
     Displays payload identifiers alongside their descriptions,
