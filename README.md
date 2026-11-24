@@ -88,7 +88,8 @@ Morphulus/
 │   ├── util/                            # Shared utility modules
 │   │   ├── console.py                   # Console output and interaction utilities
 │   │   ├── decorators.py                # Reusable function decorators
-│   │   └── dependencies.py              # Dependency detection and management
+│   │   ├── dependencies.py              # Dependency detection and management
+│   │   └── types.py                     # Shared type variables and aliases
 │   └── Morphulus.py                     # Application entry point
 ├── tests/
 │   ├── integration/
