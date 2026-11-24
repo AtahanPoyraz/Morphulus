@@ -1,4 +1,3 @@
-
 """Tests for the payload build workflow."""
 
 import subprocess

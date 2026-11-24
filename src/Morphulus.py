@@ -76,7 +76,8 @@ class Morphulus:
 
         else:
             console.log(
-                log_level=LogLevel.SUCCESS, message="All requirements are satisfied."
+                log_level=LogLevel.SUCCESS, 
+                message="All requirements are satisfied."
             )
 
             # Brief pause so the user can read the success message.
