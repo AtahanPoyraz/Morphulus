@@ -7,7 +7,6 @@ centralized exception handling across the application.
 import time
 from collections.abc import Callable
 from functools import wraps
-from typing import ParamSpec, TypeVar
 
 from config.constants import TOOL_NAME
 from config.styles import LogLevel
@@ -21,14 +20,10 @@ from exception.errors import (
     UnsupportedLogLevelError,
 )
 from util import console
-
-# Parameter specification and return type of the decorated callable,
-# used to preserve its signature through the decorator.
-Params = ParamSpec("Params")
-ReturnType = TypeVar("ReturnType")
+from util.types import CallableParams, CallableReturn
 
 
-def task(func: Callable[Params, ReturnType]) -> Callable[Params, ReturnType]:
+def task(func: Callable[CallableParams, CallableReturn]) -> Callable[CallableParams, CallableReturn]:
     """Measure and log the execution time of the wrapped function.
 
     The elapsed time is logged at ``DEBUG`` level even if the function
@@ -42,7 +37,7 @@ def task(func: Callable[Params, ReturnType]) -> Callable[Params, ReturnType]:
     """
 
     @wraps(func)
-    def wrapper(*args: Params.args, **kwargs: Params.kwargs) -> ReturnType:
+    def wrapper(*args: CallableParams.args, **kwargs: CallableParams.kwargs) -> CallableReturn:
         start_time: float = time.perf_counter()
 
         try:
@@ -58,13 +53,13 @@ def task(func: Callable[Params, ReturnType]) -> Callable[Params, ReturnType]:
     return wrapper
 
 
-def global_exception_handler(func: Callable[Params, ReturnType]) -> Callable[Params, ReturnType]:
+def global_exception_handler(func: Callable[CallableParams, CallableReturn]) -> Callable[CallableParams, CallableReturn]:
     """Catch known exceptions and terminate the program gracefully.
 
     Each known application error is translated into a final console
-    message and a program exit. ``KeyboardInterrupt`` is treated as a
-    clean sign-out. Any unforeseen exception is logged and re-raised so
-    that the traceback is preserved.
+    message and a program exit. ``KeyboardInterrupt`` is treated as
+    a clean sign-out. Any unforeseen exception is logged and re-raised
+    so that the traceback is preserved.
 
     Args:
         func: The function to guard.
@@ -74,7 +69,7 @@ def global_exception_handler(func: Callable[Params, ReturnType]) -> Callable[Par
     """
 
     @wraps(func)
-    def wrapper(*args: Params.args, **kwargs: Params.kwargs) -> ReturnType:
+    def wrapper(*args: CallableParams.args, **kwargs: CallableParams.kwargs) -> CallableReturn:
         try:
             return func(*args, **kwargs)
 
