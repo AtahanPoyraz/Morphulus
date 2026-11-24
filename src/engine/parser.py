@@ -136,17 +136,20 @@ def _is_importable_module(name: str) -> bool:
 
 
 def extract_requirements(path: Path) -> list[str]:
-    """Extract top-level import requirements from a payload.
+    """Extract imported module dependencies from a payload.
 
-    Parses the payload's AST and collects the root module of each
-    ``import`` and absolute ``from ... import`` statement. Relative
-    imports are ignored. Invalid Python syntax terminates the program.
+    Parses the payload's abstract syntax tree (AST) to identify
+    import statements and collect their module dependencies.
+    Ignores relative imports and non-importable submodules.
 
     Args:
-        path: Path to the payload file.
+        path: Path to the payload source file.
 
     Returns:
-        The unique top-level module names, sorted alphabetically.
+        A set of unique imported module names.
+
+    Raises:
+        SystemExit: If the payload contains invalid Python syntax.
     """
     content: str = _read_payload(path)
 
