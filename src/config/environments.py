@@ -9,7 +9,6 @@ import getpass
 import platform
 from pathlib import Path
 
-# Login name of the user running the process (e.g. "bilgehan").
 # Resolved from environment variables (LOGNAME, USER, LNAME, USERNAME)
 # with a fallback to the system password database.
 USER_NAME: str = getpass.getuser()
@@ -32,3 +31,12 @@ PYTHON_VERSION: str = platform.python_version()
 
 # Absolute path to the project root directory.
 ROOT_DIRECTORY: Path = Path(__file__).resolve().parents[2]
+
+# Absolute path to the compiled payload directory.
+COMPILED_DIRECTORY: Path = ROOT_DIRECTORY / "dist" / "compiled"
+
+# Absolute path to the generated payload directory.
+GENERATED_DIRECTORY: Path = ROOT_DIRECTORY / "dist" / "generated"
+
+# Absolute path to the obfuscated payload directory.
+OBFUSCATED_DIRECTORY: Path = ROOT_DIRECTORY / "dist" / "obfuscated"
