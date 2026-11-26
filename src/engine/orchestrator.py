@@ -5,7 +5,6 @@ managing placeholder values, validating user input, and coordinating
 payload creation, obfuscation, and compilation.
 """
 
-import os
 import re
 import sys
 import time
@@ -13,7 +12,8 @@ from collections.abc import Callable
 from pathlib import Path
 
 from config.constants import PAGE_SIZE, PAYLOAD_IDENTIFIER_PATTERN, TOOL_NAME
-from config.styles import INPUT_PROMPT, PROMPT_HEADER, Color, LogLevel
+from config.environments import COMPILED_DIRECTORY
+from config.styles import INPUT_PROMPT, PROMPT_HEADER, LogLevel
 from engine.builder import compile_payload, create_payload, obfuscate_payload
 from engine.explorer import (
     fetch_payload_by_identifier,
@@ -32,6 +32,7 @@ from engine.renderer import (
     render_preparation_menu,
 )
 from util import console
+from util.types import GenericType
 
 
 class PayloadController:
@@ -63,32 +64,59 @@ class PayloadController:
         """
         self.__directory: Path = Path(directory).resolve()
 
-    def prepare(self, payload: str | Path) -> None:
-        """Configure and generate an executable from a selected payload.
+    def generate(self, source: Path, name: str, variables: dict[str, str], requirements: list[str], icon: Path | None, output: Path) -> Path:
+        """Generate an executable from a configured payload template.
 
-        Loads the selected payload template, extracts its required placeholders,
-        and initializes the corresponding configuration variables.
-
-        Starts an interactive preparation interface where the user can assign
-        values to placeholders, access help information, or return to the
-        payload selection menu.
-
-        Once all required placeholders have been configured, the method
-        collects the executable name, optional icon, and output directory.
-        It then coordinates the payload generation pipeline by creating the
-        source file, obfuscating it with PyArmor, and compiling it into a
-        standalone executable using PyInstaller.
-
-        Terminates the application after successful compilation.
+        Creates a payload source file using the provided placeholder values,
+        obfuscates the generated source with PyArmor, and compiles it into
+        a standalone executable using PyInstaller.
 
         Args:
-            payload: Path to the selected payload template.
+            source: Path to the original payload template.
+            name: Name assigned to the generated payload.
+            variables: Mapping of placeholder names to their assigned values.
+            requirements: Set of dependencies required by the payload.
+            icon: Path to the optional executable icon.
+            output: Directory where the compiled executable will be saved.
+
+        Returns:
+            Path to the generated executable.
+        """
+        
+        created_payload_path: Path = create_payload(
+            source=source, 
+            name=name, 
+            variables=variables
+        )
+        
+        obfuscated_payload_path: Path = obfuscate_payload(
+            source=created_payload_path, 
+            name=name
+        )
+        
+        compiled_payload_path: Path = compile_payload(
+            source=obfuscated_payload_path,
+            name=name,
+            requirements=requirements,
+            icon=icon,
+            output=output,
+        )
+
+        return compiled_payload_path
+
+    def prepare(self, payload: Path) -> None:
+        """Configure and generate an executable from a payload template.
+
+        Initializes the payload configuration, handles interactive user input,
+        and delegates the generation pipeline to generate().
+
+        Args:
+            payload: Path to the payload template.
 
         Raises:
-            Payload-related exceptions propagated by the parser and builder
-                modules when payload processing or compilation fails.
+            Payload-related exceptions raised during parsing or generation.
         """
-        payload_path: Path = Path(payload).resolve()
+        payload_path: Path = payload.resolve()
 
         placeholders: list[str] = extract_placeholders(payload_path)
         if not placeholders:
@@ -143,42 +171,33 @@ class PayloadController:
                         continue
 
                     name: str = self._validate_input(
-                        prompt=f"{Color.BRIGHT_GREEN}{LogLevel.SUCCESS}{Color.RESET} Enter the name for payload: ",
-                        condition=lambda x: len(x) > 0,
-                        failure_message="Payload name must contain at least one character.",
+                        prompt="Enter payload name: ",
+                        condition=lambda x: bool(x),
+                        failure_message="Payload name cannot be empty.",
                     )
 
-                    icon: str = self._validate_input(
-                        prompt=f"{Color.BRIGHT_GREEN}{LogLevel.SUCCESS}{Color.RESET} Enter the icon for payload (optional): ",
+                    icon: Path | None = self._validate_input(
+                        prompt="Enter icon path (leave blank to skip): ",
                         condition=lambda x: not x or Path(x).is_file(),
-                        failure_message="Payload icon file not found in specified path.",
+                        failure_message="Icon file not found.",
+                        transform=lambda x: Path(x) if x else None,
                     )
 
-                    output: str = self._validate_input(
-                        prompt=f"{Color.BRIGHT_GREEN}{LogLevel.SUCCESS}{Color.RESET} Enter the path for payload (default: {TOOL_NAME}{os.sep}dist{os.sep}compiled{os.sep}{name}): ",
-                        condition=lambda x: (
-                            not x or not Path(x).exists() or Path(x).is_dir()
-                        ),
-                        failure_message="Payload path invalid or specified directory missing.",
+                    output: Path = self._validate_input(
+                        prompt=f"Enter output path [{COMPILED_DIRECTORY}]: ",
+                        condition=lambda x: not x or not Path(x).exists() or Path(x).is_dir(),
+                        failure_message="Invalid output path.",
+                        transform=lambda x: Path(x) if x else COMPILED_DIRECTORY,
                     )
 
                     console.clear()
                     print("----------------------------------------------------------")
 
-                    created_payload_path: Path = create_payload(
+                    generated_payload_path: Path = self.generate(
                         source=payload_path,
                         name=name,
                         variables=variables,
-                    )
-
-                    obfuscated_payload_path: Path = obfuscate_payload(
-                        source=created_payload_path, name=name
-                    )
-
-                    compiled_payload_path: Path = compile_payload(
-                        source=obfuscated_payload_path,
-                        name=name,
-                        requirements=extract_requirements(payload),
+                        requirements=extract_requirements(payload_path),
                         icon=icon,
                         output=output,
                     )
@@ -186,7 +205,7 @@ class PayloadController:
                     print("----------------------------------------------------------")
                     console.log(
                         log_level=LogLevel.NOTICE,
-                        message=f"Payload build completed successfully!\nSaved to: {compiled_payload_path}",
+                        message=f"Payload build completed successfully!\nSaved to: {generated_payload_path}"
                     )
 
                     sys.exit(0)
@@ -330,24 +349,23 @@ class PayloadController:
         return {placeholder: None for placeholder in placeholders}
 
     @staticmethod
-    def _validate_input(
-        prompt: str, condition: Callable[[str], bool], failure_message: str
-    ) -> str:
-        """Request user input until the validation condition is satisfied.
+    def _validate_input(prompt: str, condition: Callable[[str], bool], failure_message: str, transform: Callable[[str], GenericType] = lambda value: value) -> GenericType:
+        """Request and validate user input before transforming it.
 
         Args:
             prompt: Message displayed to the user.
             condition: Callable used to validate the input.
             failure_message: Warning displayed when validation fails.
+            transform: Callable used to convert the validated input.
 
         Returns:
-            Validated user input.
+            The transformed user input.
         """
         while True:
             value: str = input(prompt).strip()
 
             if condition(value):
-                return value
+                return transform(value)
 
             console.log(
                 log_level=LogLevel.WARNING,
