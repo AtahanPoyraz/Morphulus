@@ -47,7 +47,7 @@ def _wrap_text(text: str, width: int) -> list[str]:
     return textwrap.wrap(text, width)
 
 
-def _fetch_identifier_by_payload(path: str | Path) -> str:
+def _fetch_identifier_by_payload(path: Path) -> str:
     """Retrieve the identifier associated with a payload path.
 
     Args:
@@ -59,7 +59,7 @@ def _fetch_identifier_by_payload(path: str | Path) -> str:
     Raises:
         ValueError: If the path is not relative to the expected directory.
     """
-    path: Path = Path(path).resolve()
+    path: Path = path.resolve()
 
     relative_path: Path = Path(path).relative_to(ROOT_DIRECTORY / "src")
     identifier: str = str(relative_path.relative_to("payloads"))
@@ -172,7 +172,7 @@ def render_preparation_help() -> None:
     _render_help(AVAILABLE_PREPARATION_COMMANDS)
 
 
-def render_preparation_menu(payload: str | Path, variables: dict[str, str | None]) -> None:
+def render_preparation_menu(payload: Path, variables: dict[str, str | None]) -> None:
     """Render the payload preparation menu.
 
     Displays the selected payload identifier, its configurable variables

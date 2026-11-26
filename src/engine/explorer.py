@@ -12,7 +12,7 @@ from exception.errors import PageIndexError, PayloadNotFoundError
 from util import console
 
 
-def fetch_payloads(directory: str | Path) -> list[Path]:
+def fetch_payloads(directory: Path) -> list[Path]:
     """Recursively collect all payload files in a directory.
 
     Searches the directory tree for files with a ``.payload`` suffix
@@ -24,7 +24,7 @@ def fetch_payloads(directory: str | Path) -> list[Path]:
     Returns:
         The matching payload paths, sorted alphabetically.
     """
-    directory_path: Path = Path(directory).resolve()
+    directory_path: Path = directory.resolve()
 
     if not directory_path.is_dir():
         console.exit(
@@ -39,7 +39,7 @@ def fetch_payloads(directory: str | Path) -> list[Path]:
     )
 
 
-def fetch_payload_by_index(directory: str | Path, index: int) -> Path:
+def fetch_payload_by_index(directory: Path, index: int) -> Path:
     """Retrieve a payload by its 1-based position in the listing.
 
     Args:
@@ -52,7 +52,7 @@ def fetch_payload_by_index(directory: str | Path, index: int) -> Path:
     Raises:
         IndexError: If the index is outside the valid range.
     """
-    directory_path: Path = Path(directory).resolve()
+    directory_path: Path = directory.resolve()
     payload_paths: list[Path] = fetch_payloads(directory_path)
 
     if not 1 <= index <= len(payload_paths):
@@ -63,7 +63,7 @@ def fetch_payload_by_index(directory: str | Path, index: int) -> Path:
     return payload_paths[index - 1]
 
 
-def fetch_payload_by_path(directory: str | Path, path: str | Path) -> Path:
+def fetch_payload_by_path(directory: Path, path: Path) -> Path:
     """Retrieve a payload by its path relative to the directory.
 
     The resolved path is verified to lie within the directory, guarding
@@ -80,7 +80,7 @@ def fetch_payload_by_path(directory: str | Path, path: str | Path) -> Path:
         FileNotFoundError: If the path escapes the directory or does not
             point to an existing file.
     """
-    directory_path: Path = Path(directory).resolve()
+    directory_path: Path = directory.resolve()
     payload_path: Path = (directory_path / path).resolve()
 
     if not payload_path.is_relative_to(directory_path) or not payload_path.is_file():
@@ -89,7 +89,7 @@ def fetch_payload_by_path(directory: str | Path, path: str | Path) -> Path:
     return payload_path
 
 
-def fetch_payloads_by_page(directory: str | Path, per_page: int) -> dict[int, list[Path]]:
+def fetch_payloads_by_page(directory: Path, per_page: int) -> dict[int, list[Path]]:
     """Group payloads into pages for paginated display.
 
     Args:
@@ -105,7 +105,7 @@ def fetch_payloads_by_page(directory: str | Path, per_page: int) -> dict[int, li
     if per_page < 1:
         raise ValueError("Items per page must be greater than zero.")
 
-    directory_path: Path = Path(directory).resolve()
+    directory_path: Path = directory.resolve()
     payload_paths: list[Path] = fetch_payloads(directory_path)
 
     payloads_by_page: dict[int, list[Path]] = {}
@@ -116,7 +116,7 @@ def fetch_payloads_by_page(directory: str | Path, per_page: int) -> dict[int, li
     return payloads_by_page
 
 
-def fetch_payload_by_identifier(directory: str | Path, identifier: str) -> Path:
+def fetch_payload_by_identifier(directory: Path, identifier: str) -> Path:
     """Retrieve a payload using its identifier.
 
     Constructs the payload file path from the given identifier
@@ -133,8 +133,8 @@ def fetch_payload_by_identifier(directory: str | Path, identifier: str) -> Path:
     Raises:
         PayloadNotFoundError: If the payload file does not exist.
     """
-    directory_path = Path(directory).resolve()
-    payload_path = (directory_path / f"{identifier}.payload").resolve()
+    directory_path: Path = directory.resolve()
+    payload_path: Path = (directory_path / f"{identifier}.payload").resolve()
 
     if directory_path not in payload_path.parents or not payload_path.is_file():
         raise PayloadNotFoundError(f"Payload not found: {identifier}")
@@ -142,7 +142,7 @@ def fetch_payload_by_identifier(directory: str | Path, identifier: str) -> Path:
     return payload_path
 
 
-def fetch_identifier_by_payload(path: str | Path) -> str:
+def fetch_identifier_by_payload(path: Path) -> str:
     """Extract the identifier from a payload file path.
 
     Converts a payload path relative to the root directory into
@@ -156,9 +156,9 @@ def fetch_identifier_by_payload(path: str | Path) -> str:
         The payload identifier without its directory prefix
         and file extension.
     """
-    path: Path = Path(path).resolve()
+    path: Path = path.resolve()
 
-    relative_path: Path = Path(path).relative_to(ROOT_DIRECTORY / "src")
+    relative_path: Path = path.relative_to(ROOT_DIRECTORY / "src")
     identifier: str = str(relative_path.relative_to("payloads"))
 
     return identifier.removesuffix(".payload")

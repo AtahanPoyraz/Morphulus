@@ -14,7 +14,7 @@ from config.styles import LogLevel
 from util import console
 
 
-def _read_payload(path: str | Path) -> str:
+def _read_payload(path: Path) -> str:
     """Read a payload file as UTF-8 text.
 
     Any failure to access or decode the file terminates the program
@@ -26,7 +26,7 @@ def _read_payload(path: str | Path) -> str:
     Returns:
         The file's contents as a string.
     """
-    file_path: Path = Path(path).resolve()
+    file_path: Path = path.resolve()
 
     if not file_path.is_file():
         console.exit(
