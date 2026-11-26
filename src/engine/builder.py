@@ -10,7 +10,12 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from config.environments import OS_NAME, ROOT_DIRECTORY
+from config.environments import (
+    COMPILED_DIRECTORY,
+    GENERATED_DIRECTORY,
+    OBFUSCATED_DIRECTORY,
+    OS_NAME,
+)
 from exception.errors import (
     DependencyNotFoundError,
     PayloadCompilationError,
@@ -60,7 +65,7 @@ def create_payload(source: Path, name: str, variables: dict[str, str | None]) ->
         PayloadCreationError: If reading or writing the payload fails.
     """
     source_path: Path = source.resolve()
-    output_directory_path: Path = ROOT_DIRECTORY / "dist" / "generated" / name
+    output_directory_path: Path = GENERATED_DIRECTORY / name
     output_path: Path = output_directory_path / f"{name}.py"
 
     try:
@@ -102,7 +107,7 @@ def obfuscate_payload(source: Path, name: str) -> Path:
         PayloadObfuscationError: If the obfuscation process fails.
     """
     source_path: Path = source.resolve()
-    output_directory_path: Path = ROOT_DIRECTORY / "dist" / "obfuscated" / name
+    output_directory_path: Path = OBFUSCATED_DIRECTORY / name
 
     try:
         if not source_path.is_file():
@@ -134,7 +139,7 @@ def obfuscate_payload(source: Path, name: str) -> Path:
 
 
 @task
-def compile_payload(source: Path, name: str, requirements: set[str], icon: Path | None, output: Path | None) -> Path:
+def compile_payload(source: Path, name: str, requirements: set[str], icon: Path | None, output: Path) -> Path:
     """Compile an obfuscated Python payload into a standalone executable.
 
     Args:
@@ -152,25 +157,23 @@ def compile_payload(source: Path, name: str, requirements: set[str], icon: Path 
         DependencyNotFoundError: If PyInstaller is not installed.
         PayloadCompilationError: If the compilation process fails.
     """
-    source_path: Path = Path(source).resolve()
-    output_directory_path: Path = ROOT_DIRECTORY / "dist" / "compiled" / name
+    source_path: Path = source.resolve()
+    output_directory_path: Path = COMPILED_DIRECTORY / name
+
     work_directory_path: Path = output_directory_path / "work"
     spec_directory_path: Path = output_directory_path / "spec"
+    dist_directory_path: Path = output.resolve()
+
     icon_path: Path | None = icon.resolve() if icon else None
-    dist_directory_path: Path | None = output.resolve() if output else None
 
     try:
         source_file_path: Path = (source_path / f"{name}.py").resolve()
         if not source_file_path.is_file():
-            raise PayloadCredentialError(
-                f"Obfuscated file not found: {source_file_path}"
-            )
+            raise PayloadCredentialError(f"Obfuscated file not found: {source_file_path}")
 
         runtime_path: Path = (source_path / "pyarmor_runtime_000000").resolve()
         if not runtime_path.is_dir():
-            raise PayloadCredentialError(
-                f"PyArmor runtime package not found: {runtime_path}"
-            )
+            raise PayloadCredentialError(f"PyArmor runtime package not found: {runtime_path}")
 
         pyinstaller_path: str | None = shutil.which("pyinstaller")
         if pyinstaller_path is None:
