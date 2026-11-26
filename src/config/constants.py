@@ -10,7 +10,7 @@ TOOL_NAME: str = "Morphulus"
 
 # Current release version, following Semantic Versioning
 # (MAJOR.MINOR.PATCH) with a "v" prefix.
-TOOL_VERSION: str = "v26.11.2"
+TOOL_VERSION: str = "v26.12"
 
 # Author's display name and contact address.
 AUTHOR: str = "AtahanPoyraz"
