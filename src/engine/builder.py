@@ -44,7 +44,7 @@ def _execute(command: list[str]) -> subprocess.CompletedProcess[str]:
 
 
 @task
-def create_payload(source: str | Path, name: str, variables: dict[str, str | None]) -> Path:
+def create_payload(source: Path, name: str, variables: dict[str, str | None]) -> Path:
     """Generate a Python payload by replacing template placeholders.
 
     Args:
@@ -59,7 +59,7 @@ def create_payload(source: str | Path, name: str, variables: dict[str, str | Non
         PayloadNotFoundError: If the source template does not exist.
         PayloadCreationError: If reading or writing the payload fails.
     """
-    source_path: Path = Path(source).resolve()
+    source_path: Path = source.resolve()
     output_directory_path: Path = ROOT_DIRECTORY / "dist" / "generated" / name
     output_path: Path = output_directory_path / f"{name}.py"
 
@@ -86,7 +86,7 @@ def create_payload(source: str | Path, name: str, variables: dict[str, str | Non
 
 
 @task
-def obfuscate_payload(source: str | Path, name: str) -> Path:
+def obfuscate_payload(source: Path, name: str) -> Path:
     """Obfuscate a generated Python payload using PyArmor.
 
     Args:
@@ -101,7 +101,7 @@ def obfuscate_payload(source: str | Path, name: str) -> Path:
         DependencyNotFoundError: If PyArmor is not installed.
         PayloadObfuscationError: If the obfuscation process fails.
     """
-    source_path: Path = Path(source).resolve()
+    source_path: Path = source.resolve()
     output_directory_path: Path = ROOT_DIRECTORY / "dist" / "obfuscated" / name
 
     try:
@@ -134,7 +134,7 @@ def obfuscate_payload(source: str | Path, name: str) -> Path:
 
 
 @task
-def compile_payload(source: str | Path, name: str, requirements: set[str], icon: str | Path | None = None, output: str | Path | None = None) -> Path:
+def compile_payload(source: Path, name: str, requirements: set[str], icon: Path | None, output: Path | None) -> Path:
     """Compile an obfuscated Python payload into a standalone executable.
 
     Args:
@@ -156,8 +156,8 @@ def compile_payload(source: str | Path, name: str, requirements: set[str], icon:
     output_directory_path: Path = ROOT_DIRECTORY / "dist" / "compiled" / name
     work_directory_path: Path = output_directory_path / "work"
     spec_directory_path: Path = output_directory_path / "spec"
-    icon_path: Path | None = Path(icon).resolve() if icon else None
-    dist_directory_path: Path = Path(output).resolve() if output else output_directory_path
+    icon_path: Path | None = icon.resolve() if icon else None
+    dist_directory_path: Path | None = output.resolve() if output else None
 
     try:
         source_file_path: Path = (source_path / f"{name}.py").resolve()
