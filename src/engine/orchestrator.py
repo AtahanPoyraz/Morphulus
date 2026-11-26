@@ -13,7 +13,7 @@ from pathlib import Path
 
 from config.constants import PAGE_SIZE, PAYLOAD_IDENTIFIER_PATTERN, TOOL_NAME
 from config.environments import COMPILED_DIRECTORY
-from config.styles import INPUT_PROMPT, PROMPT_HEADER, LogLevel
+from config.styles import INPUT_PROMPT, PROMPT_HEADER, Color, LogLevel
 from engine.builder import compile_payload, create_payload, obfuscate_payload
 from engine.explorer import (
     fetch_payload_by_identifier,
@@ -171,20 +171,20 @@ class PayloadController:
                         continue
 
                     name: str = self._validate_input(
-                        prompt="Enter payload name: ",
+                        prompt=f"{Color.BRIGHT_CYAN}•{Color.RESET} Enter payload name: ",
                         condition=lambda x: bool(x),
                         failure_message="Payload name cannot be empty.",
                     )
 
                     icon: Path | None = self._validate_input(
-                        prompt="Enter icon path (leave blank to skip): ",
+                        prompt=f"{Color.BRIGHT_CYAN}•{Color.RESET} Enter icon path (leave blank to skip): ",
                         condition=lambda x: not x or Path(x).is_file(),
                         failure_message="Icon file not found.",
                         transform=lambda x: Path(x) if x else None,
                     )
 
                     output: Path = self._validate_input(
-                        prompt=f"Enter output path [{COMPILED_DIRECTORY}]: ",
+                        prompt=f"{Color.BRIGHT_CYAN}•{Color.RESET} Enter output path [{COMPILED_DIRECTORY}]: ",
                         condition=lambda x: not x or not Path(x).exists() or Path(x).is_dir(),
                         failure_message="Invalid output path.",
                         transform=lambda x: Path(x) if x else COMPILED_DIRECTORY,
