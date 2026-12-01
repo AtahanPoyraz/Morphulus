@@ -34,6 +34,8 @@ When contributing new payloads or modifying existing ones, please follow these g
 - Use descriptive names for payload files and directories.
 - Include a clear description of each payload.
 - Document all required placeholders and dependencies.
+- Ensure that all non-standard Python libraries used by the payload are listed in `requirements.txt`.
+- Do not add Python standard library modules to `requirements.txt`.
 - Avoid hardcoded environment-specific values.
 - Verify that payloads work as expected before submitting them.
 - Ensure that contributed payloads are safe and intended for authorized use only.
