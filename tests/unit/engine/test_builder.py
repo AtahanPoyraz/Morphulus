@@ -29,7 +29,7 @@ def test_create_payload(tmp_path: Path, monkeypatch: MonkeyPatch) -> None:
     source: Path = tmp_path / "template.py"
     source.write_text("name = ${NAME}\nport = ${PORT}\n", encoding="UTF-8")
 
-    monkeypatch.setattr("engine.builder.ROOT_DIRECTORY", tmp_path)
+    monkeypatch.setattr(builder, "GENERATED_DIRECTORY", tmp_path / "dist" / "generated")
 
     result: Path = create_payload(source, "example", {"NAME": "test", "PORT": "8080"})
 
@@ -42,7 +42,7 @@ def test_create_payload_skips_none_values(tmp_path: Path, monkeypatch: MonkeyPat
     source: Path = tmp_path / "template.py"
     source.write_text("name = ${NAME}\n", encoding="UTF-8")
 
-    monkeypatch.setattr("engine.builder.ROOT_DIRECTORY", tmp_path)
+    monkeypatch.setattr(builder, "GENERATED_DIRECTORY", tmp_path / "dist" / "generated")
 
     result: Path = create_payload(source, "example", {"NAME": None})
 
@@ -63,7 +63,7 @@ def test_create_payload_io_error(tmp_path: Path, monkeypatch: MonkeyPatch, metho
     source: Path = tmp_path / "template.py"
     source.write_text("payload", encoding="UTF-8")
 
-    monkeypatch.setattr(builder, "ROOT_DIRECTORY", tmp_path)
+    monkeypatch.setattr(builder, "GENERATED_DIRECTORY", tmp_path / "dist" / "generated")
 
     original_open = Path.open
 
@@ -92,7 +92,7 @@ def test_obfuscate_payload(tmp_path: Path, monkeypatch: MonkeyPatch) -> None:
 
     output: Path = tmp_path / "dist" / "obfuscated" / "example"
 
-    monkeypatch.setattr(builder, "ROOT_DIRECTORY", tmp_path)
+    monkeypatch.setattr(builder, "OBFUSCATED_DIRECTORY", tmp_path / "dist" / "obfuscated")
     monkeypatch.setattr(shutil, "which", lambda _: "/usr/bin/pyarmor")
 
     executed_commands: list[list[str]] = []
@@ -131,7 +131,7 @@ def test_obfuscate_payload_missing_dependency(tmp_path: Path, monkeypatch: Monke
     source: Path = source_directory / "example.py"
     source.touch()
 
-    monkeypatch.setattr(builder.shutil, "which", lambda _: None)
+    monkeypatch.setattr(shutil, "which", lambda _: None)
 
     with pytest.raises(DependencyNotFoundError):
         obfuscate_payload(source, "example")
@@ -147,7 +147,7 @@ def test_obfuscate_payload_execution_error(tmp_path: Path, monkeypatch: MonkeyPa
     source: Path = source_directory / "example.py"
     source.touch()
 
-    monkeypatch.setattr(builder.shutil, "which", lambda _: "/usr/bin/pyarmor")
+    monkeypatch.setattr(shutil, "which", lambda _: "/usr/bin/pyarmor")
 
     def mock_execute(command: list[str]) -> None:
         raise subprocess.CalledProcessError(1, command)
@@ -176,15 +176,15 @@ def test_compile_payload(tmp_path: Path, monkeypatch: MonkeyPatch) -> None:
     """Compile an obfuscated payload into an executable."""
     source: Path = _create_obfuscated_payload(tmp_path / "obfuscated", "example")
 
-    monkeypatch.setattr(builder, "ROOT_DIRECTORY", tmp_path)
+    monkeypatch.setattr(builder, "COMPILED_DIRECTORY", tmp_path / "dist" / "compiled")
     monkeypatch.setattr(builder, "OS_NAME", "nt")
     monkeypatch.setattr(shutil, "which", lambda _: "/usr/bin/pyinstaller")
 
     executed_commands: list[list[str]] = []
     monkeypatch.setattr(builder, "_execute", lambda command: executed_commands.append(command))
 
-    result: Path = builder.compile_payload(source, "example", {"requests", "socket"})
-    output: Path = tmp_path / "dist" / "compiled" / "example"
+    result: Path = builder.compile_payload(source, "example", {"requests", "socket"}, None, tmp_path / "dist" / "compiled")
+    output: Path = tmp_path / "dist" / "compiled"
 
     assert result == output / "example.exe"
 
@@ -210,14 +210,12 @@ def test_compile_payload_with_custom_output(tmp_path: Path, monkeypatch: MonkeyP
     source: Path = _create_obfuscated_payload(tmp_path / "obfuscated", "example")
     custom_output: Path = tmp_path / "custom"
 
-    monkeypatch.setattr(builder, "ROOT_DIRECTORY", tmp_path)
+    monkeypatch.setattr(builder, "COMPILED_DIRECTORY", tmp_path / "dist" / "compiled")
     monkeypatch.setattr(builder, "OS_NAME", "Linux")
     monkeypatch.setattr(shutil, "which", lambda _: "/usr/bin/pyinstaller")
     monkeypatch.setattr(builder, "_execute", lambda command: None)
 
-    result: Path = compile_payload(
-        source, "example", set(), output=custom_output
-    )
+    result: Path = compile_payload(source, "example", set(), None, custom_output)
 
     assert result == custom_output / "example"
     assert not (tmp_path / "dist" / "compiled" / "example").exists()
@@ -228,10 +226,10 @@ def test_compile_payload_missing_source(tmp_path: Path) -> None:
     source: Path = tmp_path / "obfuscated"
 
     with pytest.raises(PayloadCredentialError):
-        compile_payload(source, "example", set())
+        compile_payload(source, "example", set(), None, tmp_path / "dist" / "compiled")
 
 
-def test_compile_payload_missing_runtime(tmp_path: Path,) -> None:
+def test_compile_payload_missing_runtime(tmp_path: Path) -> None:
     """Raise an error when the PyArmor runtime package is missing."""
     source: Path = tmp_path / "obfuscated"
     source.mkdir()
@@ -239,7 +237,7 @@ def test_compile_payload_missing_runtime(tmp_path: Path,) -> None:
     (source / "example.py").touch()
 
     with pytest.raises(PayloadCredentialError):
-        compile_payload(source, "example", set())
+        compile_payload(source, "example", set(), None, tmp_path / "dist" / "compiled")
 
 
 def test_compile_payload_missing_dependency(tmp_path: Path, monkeypatch: MonkeyPatch) -> None:
@@ -249,7 +247,7 @@ def test_compile_payload_missing_dependency(tmp_path: Path, monkeypatch: MonkeyP
     monkeypatch.setattr(shutil, "which", lambda _: None)
 
     with pytest.raises(DependencyNotFoundError):
-        compile_payload(source, "example", set())
+        compile_payload(source, "example", set(), None, tmp_path / "dist" / "compiled")
 
     assert not source.exists()
 
@@ -266,6 +264,6 @@ def test_compile_payload_execution_error(tmp_path: Path, monkeypatch: MonkeyPatc
     monkeypatch.setattr(builder, "_execute", mock_execute)
 
     with pytest.raises(PayloadCompilationError):
-        compile_payload(source, "example", set())
+        compile_payload(source, "example", set(), None, tmp_path / "dist" / "compiled")
 
     assert not source.exists()
