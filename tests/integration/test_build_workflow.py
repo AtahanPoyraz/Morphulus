@@ -24,7 +24,21 @@ from exception.errors import (
 @pytest.fixture
 def build_environment(tmp_path: Path, monkeypatch: MonkeyPatch) -> Path:
     """Provide an isolated build environment."""
-    monkeypatch.setattr("engine.builder.ROOT_DIRECTORY", tmp_path)
+    monkeypatch.setattr(
+        "engine.builder.GENERATED_DIRECTORY",
+        tmp_path / "dist" / "generated",
+    )
+
+    monkeypatch.setattr(
+        "engine.builder.OBFUSCATED_DIRECTORY",
+        tmp_path / "dist" / "obfuscated",
+    )
+
+    monkeypatch.setattr(
+        "engine.builder.COMPILED_DIRECTORY",
+        tmp_path / "dist" / "compiled",
+    )
+
     monkeypatch.setattr("engine.builder.OS_NAME", "nt")
 
     return tmp_path
@@ -60,7 +74,7 @@ def _create_obfuscated_artifacts(command: list[str]) -> None:
     )
 
 
-def test_build_workflow(build_environment: Path, build_source: Path, monkeypatch: MonkeyPatch) -> None:
+def test_build_workflow(tmp_path: Path, build_environment: Path, build_source: Path, monkeypatch: MonkeyPatch) -> None:
     """Verify the complete payload build workflow."""
     monkeypatch.setattr("engine.builder.shutil.which", lambda dependency: f"/mock/{dependency}")
 
@@ -99,13 +113,15 @@ def test_build_workflow(build_environment: Path, build_source: Path, monkeypatch
         obfuscated_path,
         "sample",
         {"json", "pathlib"},
+        None,
+        build_environment / "dist" / "compiled"
+
     )
 
     expected_path: Path = (
         build_environment
         / "dist"
         / "compiled"
-        / "sample"
         / "sample.exe"
     )
 
@@ -187,28 +203,28 @@ def test_build_workflow_with_failed_obfuscation(build_environment: Path, build_s
     assert not generated_source.parent.exists()
 
 
-def test_build_workflow_with_missing_obfuscated_source(build_environment: Path, tmp_path: Path) -> None:
+def test_build_workflow_with_missing_obfuscated_source(tmp_path: Path) -> None:
     """Verify compilation handles a missing obfuscated source."""
     source_directory: Path = tmp_path / "missing_obfuscated"
     source_directory.mkdir()
 
     with pytest.raises(PayloadCredentialError):
-        compile_payload(source_directory, "sample", set())
+        compile_payload(source_directory, "sample", set(), None, tmp_path / "dist" / "compiled")
 
     assert not source_directory.exists()
 
 
-def test_build_workflow_without_pyinstaller(build_environment: Path, obfuscated_payload: Path, monkeypatch: MonkeyPatch) -> None:
+def test_build_workflow_without_pyinstaller(tmp_path: Path, obfuscated_payload: Path, monkeypatch: MonkeyPatch) -> None:
     """Verify compilation handles a missing PyInstaller dependency."""
     monkeypatch.setattr("engine.builder.shutil.which", lambda _: None)
 
     with pytest.raises(DependencyNotFoundError):
-        compile_payload(obfuscated_payload, "sample", set())
+        compile_payload(obfuscated_payload, "sample", set(), None, tmp_path / "dist" / "compiled")
 
     assert not obfuscated_payload.exists()
 
 
-def test_build_workflow_with_failed_compilation(build_environment: Path, obfuscated_payload: Path, monkeypatch: MonkeyPatch) -> None:
+def test_build_workflow_with_failed_compilation(tmp_path: Path, obfuscated_payload: Path, monkeypatch: MonkeyPatch) -> None:
     """Verify failed compilation raises the expected exception."""
     monkeypatch.setattr("engine.builder.shutil.which", lambda _: "/mock/pyinstaller")
     monkeypatch.setattr(
@@ -222,7 +238,7 @@ def test_build_workflow_with_failed_compilation(build_environment: Path, obfusca
     )
 
     with pytest.raises(PayloadCompilationError):
-        compile_payload(obfuscated_payload, "sample", set())
+        compile_payload(obfuscated_payload, "sample", set(), None, tmp_path / "dist" / "compiled")
 
     assert not obfuscated_payload.exists()
 
@@ -238,7 +254,8 @@ def test_build_workflow_with_missing_icon(build_environment: Path, obfuscated_pa
             obfuscated_payload,
             "sample",
             set(),
-            icon=missing_icon,
+            missing_icon,
+            build_environment / "dist" / "compiled"
         )
 
     assert not obfuscated_payload.exists()
@@ -263,7 +280,8 @@ def test_build_workflow_with_icon_and_requirements(build_environment: Path, obfu
         obfuscated_payload,
         "sample",
         {"json", "pathlib"},
-        icon=sample_icon,
+        sample_icon,
+        build_environment / "dist" / "compiled"
     )
 
     command: str = execute_mock.call_args.args[0]
@@ -279,7 +297,6 @@ def test_build_workflow_with_icon_and_requirements(build_environment: Path, obfu
         build_environment
         / "dist"
         / "compiled"
-        / "sample"
         / "sample.exe"
     )
 
