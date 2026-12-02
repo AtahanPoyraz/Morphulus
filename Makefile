@@ -8,9 +8,9 @@ PYTEST := $(PYTHON) -m pytest
 
 # Display available commands
 help:
-	@echo "Morphulus - Available commands:"
+	@echo "Morvulus - Available commands:"
 	@echo ""
-	@echo "  run              Run Morphulus"
+	@echo "  run              Run Morvulus"
 	@echo "  test             Run all tests"
 	@echo "  test-unit        Run unit tests"
 	@echo "  test-integration Run integration tests"
@@ -24,8 +24,8 @@ help:
 
 # Application
 run:
-	@echo "Starting Morphulus..."
-	$(PYTHON) src/Morphulus.py
+	@echo "Starting Morvulus..."
+	$(PYTHON) src/Morvulus.py
 
 # Testing
 test:

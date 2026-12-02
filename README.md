@@ -1,5 +1,5 @@
 <div align="center">
-    <img src="assets/logo/logo.svg" alt="Morphulus Logo">
+    <img src="assets/logo/logo.svg" alt="Morvulus Logo">
 </div>
 <br>
 <div align="center">
@@ -11,7 +11,7 @@
 </div>
 
 ## **Introduction**
-Morphulus is a modular command-line application written in Python, designed to discover, customize, obfuscate, and compile Python scripts.
+Morvulus is a modular command-line application written in Python, designed to discover, customize, obfuscate, and compile Python scripts.
 
 It provides a workflow for configuring payload templates through dynamic placeholders, detecting dependencies, obfuscating source files with PyArmor, and compiling standalone executables with PyInstaller.
 
@@ -28,7 +28,7 @@ It provides a workflow for configuring payload templates through dynamic placeho
 ## **Core Functionalities**
 
 ### Payload Discovery
-Morphulus automatically discovers payload files stored in the `payloads/` directory.
+Morvulus automatically discovers payload files stored in the `payloads/` directory.
 
 - **Payload Detection:** Identifies files with the `.payload` extension.
 - **Description Extraction:** Extracts descriptive comments beginning with `#//` and displays them in the terminal.
@@ -36,7 +36,7 @@ Morphulus automatically discovers payload files stored in the `payloads/` direct
 - **Dependency Detection:** Analyzes Python import statements to identify required packages.
 
 ### Dynamic Payload Configuration
-Morphulus allows users to customize payload templates by providing values for their predefined placeholders.
+Morvulus allows users to customize payload templates by providing values for their predefined placeholders.
 
 - **Variable Management:** Extracts unique placeholders and makes them available for configuration.
 - **Value Assignment:** Supports user-provided values and predefined configuration values.
@@ -44,14 +44,14 @@ Morphulus allows users to customize payload templates by providing values for th
 - **Output Management:** Saves generated files under the `dist/` directory.
 
 ### Source Code Obfuscation
-Morphulus integrates PyArmor to obfuscate generated Python source files.
+Morvulus integrates PyArmor to obfuscate generated Python source files.
 
 - **PyArmor Integration:** Executes the PyArmor command-line tool to process generated source files.
 - **Obfuscation Output:** Stores obfuscated files separately from the original generated source.
 - **Error Handling:** Stops the workflow and reports errors when obfuscation fails.
 
 ### Executable Compilation
-Morphulus uses PyInstaller to compile obfuscated Python files into standalone executables.
+Morvulus uses PyInstaller to compile obfuscated Python files into standalone executables.
 
 - **PyInstaller Integration:** Builds executables using the detected dependencies.
 - **Standalone Executables:** Packages the Python application and its required dependencies.
@@ -60,7 +60,7 @@ Morphulus uses PyInstaller to compile obfuscated Python files into standalone ex
 
 ## **Project Structure**
 ```text
-Morphulus/
+Morvulus/
 ├── assets/
 │   ├── img/
 │   │   ├── branding.png                 # Application startup screen
@@ -90,7 +90,7 @@ Morphulus/
 │   │   ├── decorators.py                # Reusable function decorators
 │   │   ├── dependencies.py              # Dependency detection and management
 │   │   └── types.py                     # Shared type variables and aliases
-│   └── Morphulus.py                     # Application entry point
+│   └── Morvulus.py                     # Application entry point
 ├── tests/
 │   ├── integration/
 │   │   ├── test_build_workflow.py       # Payload build workflow tests
@@ -124,8 +124,8 @@ Morphulus/
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/AtahanPoyraz/Morphulus.git
-cd Morphulus
+git clone https://github.com/AtahanPoyraz/Morvulus.git
+cd Morvulus
 ```
 
 ### 2. Install Dependencies
@@ -141,8 +141,8 @@ make install
 pip install -r requirements.txt
 ```
 
-### 3. Run Morphulus
-Run Morphulus using either `make` or `python`.
+### 3. Run Morvulus
+Run Morvulus using either `make` or `python`.
 
 #### Using make:
 ```bash
@@ -151,12 +151,12 @@ make run
 
 #### Using python:
 ```bash
-python src/Morphulus.py
+python src/Morvulus.py
 ```
 
 ## **Contributing**
 
-Contributions to Morphulus are welcome, including bug reports, feature suggestions, code improvements, and documentation updates.
+Contributions to Morvulus are welcome, including bug reports, feature suggestions, code improvements, and documentation updates.
 
 Before contributing, please review the [Contributing Guidelines](CONTRIBUTING.md), which outline the development standards, testing requirements, commit conventions, and contribution process.
 
@@ -164,10 +164,10 @@ For bug reports, feature suggestions, and security concerns, refer to the releva
 
 ## **Security & Legal Notice**
 > [!WARNING]
-> For your own privacy and security, **only download Morphulus from this official GitHub repository.** Never download or execute copies obtained from third-party websites, file-sharing platforms, or other unofficial sources.
+> For your own privacy and security, **only download Morvulus from this official GitHub repository.** Never download or execute copies obtained from third-party websites, file-sharing platforms, or other unofficial sources.
 
 > [!IMPORTANT]
-> Morphulus is intended strictly for **educational and authorized research** purposes. Users are solely responsible for ensuring that their use of the tool complies with all applicable laws and regulations.
+> Morvulus is intended strictly for **educational and authorized research** purposes. Users are solely responsible for ensuring that their use of the tool complies with all applicable laws and regulations.
 
 ## **Authors**
 

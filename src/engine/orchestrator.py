@@ -191,7 +191,7 @@ class PayloadController:
                     )
 
                     console.clear()
-                    print("----------------------------------------------------------")
+                    print("------------------------------------------------------")
 
                     generated_payload_path: Path = self.generate(
                         source=payload_path,
@@ -202,7 +202,7 @@ class PayloadController:
                         output=output,
                     )
 
-                    print("----------------------------------------------------------")
+                    print("------------------------------------------------------")
                     console.log(
                         log_level=LogLevel.NOTICE,
                         message=f"Payload build completed successfully!\nSaved to: {generated_payload_path}"

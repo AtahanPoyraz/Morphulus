@@ -1,6 +1,6 @@
-# **Contributing to Morphulus**
+# **Contributing to Morvulus**
 
-Contributions that help expand and improve the Morphulus payload collection are particularly valuable. Contributions are welcome in all areas of the project, including payload development, code, tests, and documentation.
+Contributions that help expand and improve the Morvulus payload collection are particularly valuable. Contributions are welcome in all areas of the project, including payload development, code, tests, and documentation.
 
 > **Note:** For setup and installation instructions, see the [Installation & Setup](README.md#installation--setup) section of the README.
 
@@ -40,7 +40,7 @@ When contributing new payloads or modifying existing ones, please follow these g
 
 ## **Testing**
 
-Morphulus uses `pytest` for automated testing.
+Morvulus uses `pytest` for automated testing.
 
 Before submitting your changes, run the test suite using either `make` or `python`.
 
@@ -62,7 +62,7 @@ When adding new functionality or fixing a bug, include relevant tests whenever p
 
 Use clear, concise, and descriptive commit messages that summarize the purpose of each change.
 
-Morphulus follows the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification. Use the following prefixes:
+Morvulus follows the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification. Use the following prefixes:
 
 #### Commit Types
 
@@ -88,7 +88,7 @@ Morphulus follows the [Conventional Commits](https://www.conventionalcommits.org
 
 ### Bug Reports
 
-If you encounter a bug or unexpected behavior, please open a [GitHub Issue](https://github.com/AtahanPoyraz/Morphulus/issues).
+If you encounter a bug or unexpected behavior, please open a [GitHub Issue](https://github.com/AtahanPoyraz/Morvulus/issues).
 
 When reporting a bug, include:
 
@@ -100,7 +100,7 @@ When reporting a bug, include:
 
 ### Feature Requests
 
-If you have an idea for a new feature or improvement, feel free to start a discussion on [GitHub Discussions](https://github.com/AtahanPoyraz/Morphulus/discussions).
+If you have an idea for a new feature or improvement, feel free to start a discussion on [GitHub Discussions](https://github.com/AtahanPoyraz/Morvulus/discussions).
 
 When suggesting a feature, consider including:
 
@@ -116,4 +116,4 @@ If you discover a security vulnerability, please report it privately rather than
 
 If you have any questions or need clarification, feel free to open a discussion, create an issue on GitHub, or reach out via email at **atahanpoyraz@gmail.com**.
 
-Thank you for helping make Morphulus better!
+Thank you for helping make Morvulus better!

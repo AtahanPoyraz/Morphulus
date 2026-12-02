@@ -1,6 +1,6 @@
 """Application entry point.
 
-Defines the :class:`Morphulus` application class and coordinates the
+Defines the :class:`Morvulus` application class and coordinates the
 application lifecycle, including startup initialization, environment
 validation, dependency checks and payload execution.
 """
@@ -18,7 +18,7 @@ from util.decorators import global_exception_handler
 from util.dependencies import detect_missing_requirements
 
 
-class Morphulus:
+class Morvulus:
     """Top-level application controller.
 
     Owns the payload directory and the :class:`PayloadController`, and
@@ -47,12 +47,12 @@ class Morphulus:
         """
         console.clear()
         print(f"""{Color.BRIGHT_CYAN}{BANNER}{Color.RESET}
-            \r----------------------------------------------------------
+            \r------------------------------------------------------
             \rVersion    : {TOOL_VERSION}
             \rAuthor     : {AUTHOR}
             \rContact    : {AUTHOR_EMAIL}
             \rRepository : {REPOSITORY_URL}
-            \r----------------------------------------------------------
+            \r------------------------------------------------------
         """)
 
         # Require Python 3.12+ for compatibility.
@@ -102,10 +102,10 @@ class Morphulus:
     @staticmethod
     def run() -> None:
         """Construct the application and run its full lifecycle."""
-        application = Morphulus()
+        application = Morvulus()
         application.initialize()
         application.main()
 
 
 if __name__ == "__main__":
-    Morphulus.run()
+    Morvulus.run()
